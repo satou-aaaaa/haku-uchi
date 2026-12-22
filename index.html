@@ -42,7 +42,8 @@ button.main{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-dir
 button.main:active{transform:translateY(3px);box-shadow:0 2px 0 var(--shu2)}
 button.main.alt{background:var(--ai);box-shadow:0 5px 0 var(--ai2)}
 button.main small{font-weight:500;font-size:.78rem}
-button.sub{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font-weight:700;font-size:.92rem;padding:4px 12px;text-align:center;line-height:1.35}
+button.sub{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:var(--ink);font-weight:700;font-size:.92rem;padding:4px 12px;text-align:center;line-height:1.35}
+button.sub small{display:block;font-size:.78rem;font-weight:500;opacity:.85}
 .row{display:flex;gap:10px}.row>*{flex:1 1 0!important;min-width:0}
 #after{display:flex;flex-direction:column;gap:10px}
 .note{color:var(--ink2);font-size:.85rem;line-height:1.7;margin:0;text-align:center}
@@ -1603,8 +1604,8 @@ function home() {
     <button class="main" id="go-d">${d ? `今日の結果を見る<small>${d.s.map(sym).join("")}</small>` : rd ? `続きから（${rd.res.length + 1}語目）` : `今日の5語<small>第${dayNo(k)}回</small>`}</button>
     <button class="main alt" id="go-h">${hd ? "上級：今日の一句（結果を見る）" : "上級：今日の一句<small>5・7・5を3小節で</small>"}</button>
     <button class="main alt" id="go-e">${re ? `とことんの続きから（${re.streak}語続いている）` : "とことん：好きなだけ"}${s.ebest ? `<small>ベスト ${s.ebest}語続けて</small>` : ""}</button>
-    <div class="row"><button class="sub" id="go-p">練習（何度でも）</button><button class="sub" id="go-book">拍帳 ${t.w}語</button></div>
-    <div class="row"><button class="sub" id="go-cal">カレンダー${late.length ? `（あとから ${late.length}日）` : ""}</button><button class="sub" id="go-ach">実績 ${achGot(s)}/${ACH.length}</button></div>
+    <div class="row"><button class="sub" id="go-p">練習<small>何度でも</small></button><button class="sub" id="go-book">拍帳 ${t.w}語</button></div>
+    <div class="row"><button class="sub" id="go-cal">カレンダー${late.length ? `<small>あとから ${late.length}日</small>` : ""}</button><button class="sub" id="go-ach">実績 ${achGot(s)}/${ACH.length}</button></div>
     <div class="opts">
       <div class="seg" role="group" aria-label="テンポ"><span>テンポ</span>${TEMPOS.map(([b, l]) => `<button data-bpm="${b}" aria-pressed="${s.opt.bpm === b}">${l}</button>`).join("")}</div>
       <div class="seg" role="group" aria-label="下読み"><span>下読み</span><button data-easy="0" aria-pressed="${!s.opt.easy}">なし</button><button data-easy="1" aria-pressed="${!!s.opt.easy}">あり</button></div>

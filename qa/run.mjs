@@ -237,6 +237,9 @@ try {
   const q = await newPage(390, `?qa=1&day=${addDay(CAL0, 3)}`);
   await q.evaluate((k) => localStorage.setItem("haku-v1", JSON.stringify({ v: 1, tut: true, days: { [k]: { s: [3, 3, 3, 3, 3], ids: [0, 1, 2, 3, 4] } } })), CAL0);
   await q.reload(); await q.waitForTimeout(150);
+  // 2026-12-22 ホームの小さいボタンの字が「あ／とから」のように途中で折れていた：ことばごと（子の要素ごと）に1行で収まること
+  const wraps = await q.evaluate(() => [...document.querySelectorAll(".row .sub")].flatMap((b) => [...b.childNodes].map((n) => { const r = document.createRange(); r.selectNodeContents(n); return new Set([...r.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size; }).filter((c) => c > 1)).length);
+  check("ホーム（スマホ幅・あとから有り）：小さいボタンの字が途中で折れない", wraps === 0, wraps);
   await q.click("#go-cal");
   const lateKey = addDay(CAL0, 1);
   check("カレンダー：遊んだ日に★・あとから遊べる日はボタン", (await q.textContent(".cal")).includes("★15") && await q.locator(`[data-late="${lateKey}"]`).count() === 1);
