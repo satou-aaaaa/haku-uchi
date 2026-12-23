@@ -98,6 +98,9 @@ const url = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), args: ["--autoplay-policy=no-user-gesture-required"] });
 const errors = [];
 const TODAY = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+// 0時をまたぐ実行でも、検査の「今日」とページの「今日」がずれないよう、どの context も始めに決めた今日の昼で時計を止める（shared-workflows incidents/2026-12-01-qa-midnight-crossing.md）
+const unpinnedBrowser = Object.create(browser);
+{ const nc = browser.newContext.bind(browser); unpinnedBrowser.newContext = nc; browser.newContext = async (o) => { const c = await nc(o); await c.clock.setFixedTime(new Date(TODAY + "T03:00:00Z")); return c; }; }
 const addDay = (k, n) => new Date(Date.parse(k) + n * 864e5).toISOString().slice(0, 10);
 async function newPage(w = 390, q = "?qa=1") {
   const c = await browser.newContext({ viewport: { width: w, height: 800 } });
@@ -290,7 +293,7 @@ try {
 // 引き継ぎコード（shared-workflows template/qa/transfer-check.mjs）
 try {
   const sample = { "haku-v1": JSON.stringify({ v: 1, tut: true, t: 1, days: { "2026-11-07": { s: [3, 2, 3, 1, 0], ids: [10, 20, 30, 40, 50] } }, late: {}, hdays: {}, words: { 10: 3, 20: 2, 30: 3, 40: 1 }, haiku: {}, ebest: 7, ach: { first: "2026-11-07" }, kofi: {}, runs: {}, opt: { bpm: 72, off: 0.04, easy: false, cal: true } }) };
-  await checkTransfer({ browser, url, game: "haku-uchi", sample, check, open: async (pg) => { await firstClose(pg); } });
+  await checkTransfer({ browser: unpinnedBrowser, url, game: "haku-uchi", sample, check, open: async (pg) => { await firstClose(pg); } });
 } catch (e) { check("引き継ぎの検査が最後まで動く", false, e.message.split("\n")[0]); }
 await browser.close();
 server.close();
